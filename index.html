@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-[#0a0a0a]">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORACLE MANGO — Premium Hand-Controlled Sensory Experience</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <!-- MediaPipe CDNs -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Cormorant Garamond', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(10, 10, 10, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+        body::after {
+            content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.02;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="h-full overflow-hidden text-neutral-200 font-sans antialiased">
+
+    <!-- 1. FULL-SCREEN VIDEO CONTAINER -->
+    <div class="fixed inset-0 w-full h-full overflow-hidden bg-black z-0">
+        <video id="bg-video" class="w-full h-full object-cover select-none pointer-events-none" muted playsinline></video>
+        <!-- Luxury overlay vignette -->
+        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/80 pointer-events-none z-10"></div>
+        <div class="absolute inset-0 bg-radial-vignette pointer-events-none z-10" style="background: radial-gradient(circle, transparent 40%, rgba(10,10,10,0.6) 100%);"></div>
+    </div>
+
+    <!-- 2. DARK LUXURY PRELOADER OVERLAY -->
+    <div id="preloader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0a0a0a] transition-opacity duration-1000 ease-in-out">
+        <div class="flex flex-col items-center max-w-sm text-center px-6">
+            <!-- Spinner -->
+            <div class="relative w-16 h-16 mb-8">
+                <div class="absolute inset-0 border-2 border-neutral-800 rounded-full"></div>
+                <div class="absolute inset-0 border-2 border-t-amber-400 rounded-full animate-spin"></div>
+            </div>
+            <h2 class="font-serif italic text-3xl text-white mb-2">ORACLE MANGO</h2>
+            <p id="preloader-status" class="text-neutral-500 text-xs tracking-[0.25em] uppercase animate-pulse">Calibrating Motion Sensors...</p>
+            <!-- Progress Bar -->
+            <div class="w-48 h-[1px] bg-neutral-800 mt-6 relative overflow-hidden">
+                <div id="preloader-bar" class="absolute left-0 top-0 bottom-0 bg-amber-400 w-0 transition-all duration-300"></div>
+            </div>
+            <span id="preloader-percentage" class="text-[10px] text-amber-400/60 mt-2 font-mono uppercase tracking-widest">0%</span>
+        </div>
+    </div>
+
+    <!-- 3. WEBCAM INTERACTIVE FRAME (TOP-RIGHT CALIBRATION) -->
+    <div class="fixed top-6 right-6 z-40 flex flex-col items-end gap-2">
+        <div class="w-32 h-44 rounded-2xl overflow-hidden border border-white/10 shadow-2xl glass-panel relative">
+            <video id="webcam" class="w-full h-full object-cover transform scale-x-[-1]" autoplay playsinline muted></video>
+            <!-- Skeleton tracking overlay -->
+            <canvas id="webcam-overlay" class="absolute inset-0 w-full h-full transform scale-x-[-1] pointer-events-none"></canvas>
+            <div class="absolute bottom-2 left-1/2 transform -translate-x-1/2 bg-black/60 backdrop-blur-md border border-white/10 text-[9px] font-mono tracking-wider uppercase text-neutral-300 px-2 py-0.5 rounded-full whitespace-nowrap">
+                CALIBRATION
+            </div>
+        </div>
+        <div id="gesture-hint" class="text-[10px] font-mono tracking-widest uppercase text-amber-400/60 bg-black/30 backdrop-blur-md px-3 py-1 rounded-full border border-white/5 shadow-md">
+            Move hand left/right to scrub
+        </div>
+    </div>
+
+    <!-- Brand Logo header -->
+    <nav class="fixed top-6 left-6 z-40">
+        <a href="#" class="font-serif italic text-2xl tracking-[0.15em] text-white">ORACLE<span class="text-amber-400">.</span></a>
+    </nav>
+
+    <!-- 4. DYNAMIC TEXT OVERLAY NARRATIVE (Z-INDEX 20) -->
+    <div class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+        
+        <!-- Section 1 (0:00 - 0:01): "The Mechanics of Flavor" -->
+        <div id="sec-1" class="absolute flex flex-col items-center text-center opacity-0 px-6 max-w-2xl transform translate-y-6">
+            <span class="text-amber-400/70 tracking-[0.35em] text-xs font-mono uppercase mb-4">Chapter I</span>
+            <h2 class="font-serif italic text-5xl md:text-7xl text-white font-light leading-tight">The Mechanics of Flavor</h2>
+            <p class="text-neutral-500 font-sans text-xs tracking-[0.2em] uppercase mt-5">Tasting the future of design</p>
+        </div>
+
+        <!-- Section 2 (0:01 - 0:03): "The Kinetic Ignition" -->
+        <div id="sec-2" class="absolute flex flex-col items-start text-left opacity-0 px-12 max-w-3xl transform translate-y-6 md:-translate-x-12">
+            <span class="text-amber-500 tracking-[0.35em] text-xs font-mono uppercase mb-4">Chapter II</span>
+            <h2 class="font-serif italic text-6xl md:text-8xl text-amber-400 font-light leading-none">The Kinetic<br>Ignition</h2>
+            <p class="text-neutral-400/80 font-serif text-lg italic mt-6 max-w-md border-l border-amber-500/30 pl-4">A violent release of concentrated tropical energy, bursting through industrial barriers.</p>
+        </div>
+
+        <!-- Section 3 (0:03 - 0:05): "Pure Elements" -->
+        <div id="sec-3" class="absolute flex flex-col items-center text-center opacity-0 px-6 max-w-2xl transform translate-y-6">
+            <span class="text-amber-400/70 tracking-[0.35em] text-xs font-mono uppercase mb-4">Chapter III</span>
+            <h2 class="font-serif text-white uppercase tracking-widest text-4xl md:text-6xl font-light">Pure Elements</h2>
+            <p class="text-neutral-400 font-serif italic text-base mt-4">Cascading gold droplets swirling in zero gravity.</p>
+        </div>
+
+        <!-- Section 4 (0:05 - 0:09): "The Golden Vortex" -->
+        <div id="sec-4" class="absolute flex flex-col items-center text-center opacity-0 px-6 max-w-3xl transform translate-y-6">
+            <span class="text-amber-400/70 tracking-[0.35em] text-xs font-mono uppercase mb-4">Chapter IV</span>
+            <h2 class="font-serif italic text-6xl md:text-9xl text-white font-light leading-none tracking-tight">The Golden Vortex</h2>
+            <p class="text-neutral-500 font-sans text-xs tracking-[0.25em] uppercase mt-6">A swirling state of absolute harmony</p>
+        </div>
+
+    </div>
+
+    <!-- 5. THREE-CARD PRODUCT DISCOVERY BLOCK (FOOTER) -->
+    <div id="product-block" class="absolute bottom-12 left-1/2 transform -translate-x-1/2 w-full max-w-6xl px-8 z-30 hidden grid-cols-1 md:grid-cols-3 gap-6 opacity-0">
+        <!-- Card 1 -->
+        <div class="glass-panel rounded-3xl p-8 flex flex-col justify-between h-72 hover:border-amber-400/30 transition-all duration-300 group cursor-pointer">
+            <div class="flex justify-between items-start">
+                <span class="text-[10px] font-mono tracking-widest text-amber-400/60 uppercase">Edition 01 / Nectar</span>
+                <span class="text-[11px] font-mono text-neutral-500 group-hover:text-amber-400 transition-colors">✦</span>
+            </div>
+            <!-- Empty space for bottle visualizer -->
+            <div class="h-28 my-4 flex items-center justify-center relative overflow-hidden">
+                <div class="absolute w-12 h-24 rounded-full border border-white/5 bg-gradient-to-b from-amber-400/10 to-transparent group-hover:scale-105 transition-transform duration-500"></div>
+                <div class="text-[9px] font-mono tracking-[0.25em] text-white/20 uppercase z-10">Bottle Space</div>
+            </div>
+            <div>
+                <h3 class="font-serif italic text-2xl text-white group-hover:text-amber-400 transition-colors">Caldera Reserve No. 1</h3>
+                <p class="text-[10px] text-neutral-400 mt-1 tracking-wider">Pure single-origin highland mango cold press.</p>
+            </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="glass-panel rounded-3xl p-8 flex flex-col justify-between h-72 hover:border-amber-400/30 transition-all duration-300 group cursor-pointer">
+            <div class="flex justify-between items-start">
+                <span class="text-[10px] font-mono tracking-widest text-amber-400/60 uppercase">Edition 02 / Spice</span>
+                <span class="text-[11px] font-mono text-neutral-500 group-hover:text-amber-400 transition-colors">✦</span>
+            </div>
+            <!-- Empty space for bottle visualizer -->
+            <div class="h-28 my-4 flex items-center justify-center relative overflow-hidden">
+                <div class="absolute w-12 h-24 rounded-full border border-white/5 bg-gradient-to-b from-orange-400/10 to-transparent group-hover:scale-105 transition-transform duration-500"></div>
+                <div class="text-[9px] font-mono tracking-[0.25em] text-white/20 uppercase z-10">Bottle Space</div>
+            </div>
+            <div>
+                <h3 class="font-serif italic text-2xl text-white group-hover:text-amber-400 transition-colors">Batak Ginger Infusion</h3>
+                <p class="text-[10px] text-neutral-400 mt-1 tracking-wider">Cold press mango with ginger juice &amp; pink pepper.</p>
+            </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="glass-panel rounded-3xl p-8 flex flex-col justify-between h-72 hover:border-amber-400/30 transition-all duration-300 group cursor-pointer">
+            <div class="flex justify-between items-start">
+                <span class="text-[10px] font-mono tracking-widest text-amber-400/60 uppercase">Edition 03 / Tonic</span>
+                <span class="text-[11px] font-mono text-neutral-500 group-hover:text-amber-400 transition-colors">✦</span>
+            </div>
+            <!-- Empty space for bottle visualizer -->
+            <div class="h-28 my-4 flex items-center justify-center relative overflow-hidden">
+                <div class="absolute w-12 h-24 rounded-full border border-white/5 bg-gradient-to-b from-yellow-400/10 to-transparent group-hover:scale-105 transition-transform duration-500"></div>
+                <div class="text-[9px] font-mono tracking-[0.25em] text-white/20 uppercase z-10">Bottle Space</div>
+            </div>
+            <div>
+                <h3 class="font-serif italic text-2xl text-white group-hover:text-amber-400 transition-colors">Toba Citrus Elixir</h3>
+                <p class="text-[10px] text-neutral-400 mt-1 tracking-wider">Mango extract, carbonated spring water, lime &amp; mint.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main JS logic -->
+    <script>
+        const video = document.getElementById("bg-video");
+        const preloader = document.getElementById("preloader");
+        const preloaderBar = document.getElementById("preloader-bar");
+        const preloaderPercentage = document.getElementById("preloader-percentage");
+        const preloaderStatus = document.getElementById("preloader-status");
+        
+        const webcam = document.getElementById("webcam");
+        const webcamOverlay = document.getElementById("webcam-overlay");
+        const ctxOverlay = webcamOverlay.getContext("2d");
+        
+        let videoCached = false;
+        let webcamActive = false;
+        let currentSection = 0;
+        let videoDuration = 8.0; // Dynamic default, updated on load
+        
+        // Decoupled playback speed control variables for buttery-smooth video rendering
+        let targetPlaybackRate = 0;
+        let curPlaybackRate = 0;
+        let isResetting = false;
+        
+        // ---- VIDEO CACHING FETCH WORKFLOW ----
+        function preloadVideo() {
+            preloaderStatus.textContent = "Caching sensory textures...";
+            
+            // Files sequence: Try explosion, try video, fall back to public Mixkit juice stream
+            const sources = [
+                "./mango-explosion.mp4",
+                "./mango_video.mp4",
+                "https://assets.mixkit.co/videos/preview/mixkit-pouring-orange-juice-in-a-glass-41584-large.mp4"
+            ];
+            
+            let sourceIdx = 0;
+            
+            function tryLoad(url) {
+                console.log("Preloading video from source: " + url);
+                const req = new XMLHttpRequest();
+                req.open("GET", url, true);
+                req.responseType = "blob";
+                
+                req.onprogress = (e) => {
+                    if (e.lengthComputable) {
+                        const percent = Math.round((e.loaded / e.total) * 100);
+                        preloaderBar.style.width = percent + "%";
+                        preloaderPercentage.textContent = percent + "%";
+                    }
+                };
+                
+                req.onload = () => {
+                    if (req.status === 200) {
+                        const blob = req.response;
+                        const blobUrl = URL.createObjectURL(blob);
+                        video.src = blobUrl;
+                        video.load();
+                        
+                        video.addEventListener("loadedmetadata", () => {
+                            videoDuration = video.duration || 8.0;
+                            videoCached = true;
+                            console.log(`Video loaded successfully. Duration: ${videoDuration}s`);
+                            checkReadyState();
+                        });
+                    } else {
+                        handleLoadError();
+                    }
+                };
+                
+                req.onerror = () => handleLoadError();
+                
+                function handleLoadError() {
+                    sourceIdx++;
+                    if (sourceIdx < sources.length) {
+                        tryLoad(sources[sourceIdx]);
+                    } else {
+                        console.error("All video sources failed.");
+                        preloaderStatus.textContent = "Network Error. Please reload.";
+                    }
+                }
+                
+                req.send();
+            }
+            
+            tryLoad(sources[sourceIdx]);
+        }
+        
+        // ---- WEBCAM INITIALIZATION ----
+        function initWebcam() {
+            const constraints = {
+                video: {
+                    width: { ideal: 320 },
+                    height: { ideal: 240 },
+                    facingMode: "user"
+                },
+                audio: false
+            };
+            
+            navigator.mediaDevices.getUserMedia(constraints)
+                .then((stream) => {
+                    webcam.srcObject = stream;
+                    webcam.play()
+                        .then(() => {
+                            webcamActive = true;
+                            console.log("Calibration camera active.");
+                            checkReadyState();
+                        })
+                        .catch(err => {
+                            console.error("Camera play blocked:", err);
+                            activateCameraFallback();
+                        });
+                })
+                .catch(err => {
+                    console.warn("Camera access denied/failed. Falling back to mouse controls.", err);
+                    activateCameraFallback();
+                });
+        }
+        
+        let isMouseDown = false;
+
+        function activateCameraFallback() {
+            webcamActive = true; // bypass webcam check to fade loader
+            checkReadyState();
+            
+            document.body.addEventListener("mousemove", (e) => {
+                const normalizedX = e.clientX / window.innerWidth;
+                handleHandScrub(normalizedX);
+            });
+        }
+        
+        // ---- STATE GATE CHECK ----
+        function checkReadyState() {
+            if (videoCached && webcamActive) {
+                // Fade loader screen out (scale down and blur content as we transition)
+                gsap.to(preloader, {
+                    opacity: 0,
+                    duration: 1.4,
+                    ease: "power2.out",
+                    onComplete: () => {
+                        preloader.style.display = "none";
+                        // Play briefly to warm up decoding buffers
+                        video.currentTime = 0;
+                        video.play();
+                        setTimeout(() => video.pause(), 120);
+                        
+                        targetPlaybackRate = 0;
+                        curPlaybackRate = 0;
+                        updateSection(0);
+                    }
+                });
+
+                // Animate loader text scaling down and blurring
+                gsap.to("#preloader > div", {
+                    scale: 0.94,
+                    filter: "blur(12px)",
+                    duration: 1.1,
+                    ease: "power2.inOut"
+                });
+                
+                // Initialize MediaPipe hands if camera is running
+                if (webcam.srcObject) {
+                    startMediaPipe();
+                }
+                
+                // Start the frame-by-frame seeking ticker loop (Decoupled LERP)
+                gsap.ticker.add((time, deltaTime) => {
+                    if (isResetting) {
+                        return; // Let the GSAP reset tween run freely
+                    }
+                    
+                    // Smoothly interpolate the playback rate
+                    const easeFactor = 0.08;
+                    curPlaybackRate += (targetPlaybackRate - curPlaybackRate) * easeFactor;
+                    
+                    if (curPlaybackRate < 0.15) {
+                        // Stop video
+                        if (!video.paused) {
+                            video.pause();
+                        }
+                    } else {
+                        // Play video at smoothed speed
+                        video.playbackRate = curPlaybackRate;
+                        if (video.paused) {
+                            video.play().catch(e => {});
+                        }
+                    }
+                    
+                    // Sync narrative overlay positions frame by frame
+                    updateSection(video.currentTime);
+                });
+            }
+        }
+        
+        // ---- SMOOTH TIMELINE TARGETING ENGINE ----
+        function handleHandScrub(normalizedX) {
+            const clampedX = Math.min(1.0, Math.max(0.0, normalizedX));
+            
+            if (clampedX < 0.20) {
+                // Left zone: Smoothly reset back to start
+                targetPlaybackRate = 0;
+                
+                if (video.currentTime > 0.4 && !isResetting) {
+                    isResetting = true;
+                    gsap.to(video, {
+                        currentTime: 0,
+                        duration: 0.8,
+                        ease: "power2.out",
+                        overwrite: "auto",
+                        onUpdate: () => {
+                            updateSection(video.currentTime);
+                        },
+                        onComplete: () => {
+                            isResetting = false;
+                            updateSection(0);
+                        }
+                    });
+                    document.getElementById("gesture-hint").textContent = "Resetting to start...";
+                } else if (!isResetting) {
+                    document.getElementById("gesture-hint").textContent = "Hold left to reset | Move right to play";
+                }
+            } else {
+                // Right zone: Play forward. Speed is proportional to hand X coordinate!
+                if (isResetting) {
+                    gsap.killTweensOf(video);
+                    isResetting = false;
+                }
+                
+                // Map X from 0.20 -> 1.00 onto playback rate of 0.5x -> 2.5x
+                const normVal = (clampedX - 0.20) / 0.80; // 0.0 to 1.0
+                targetPlaybackRate = 0.5 + normVal * 2.0; // 0.5x to 2.5x speed
+                document.getElementById("gesture-hint").textContent = `Speed: ${targetPlaybackRate.toFixed(1)}x`;
+            }
+        }
+        
+        // ---- TEXT NARRATIVE TRIGGERS ----
+        function updateSection(time) {
+            let nextSec = 1;
+            if (time >= 1.0 && time < 3.0) nextSec = 2;
+            else if (time >= 3.0 && time < 5.0) nextSec = 3;
+            else if (time >= 5.0) nextSec = 4;
+            
+            if (nextSec === currentSection) return;
+            
+            // Instantly clear/fade out all other narrative panels to prevent overlaps
+            gsap.to("[id^='sec-']", {
+                opacity: 0,
+                y: -15,
+                duration: 0.45,
+                ease: "power2.inOut",
+                overwrite: "auto"
+            });
+            
+            // Fade and slide in the next active panel
+            gsap.to(`#sec-${nextSec}`, {
+                opacity: 1,
+                y: 0,
+                duration: 0.65,
+                ease: "power2.out",
+                overwrite: "auto"
+            });
+            
+            // Transition product block (Section 4 only)
+            if (nextSec === 4) {
+                gsap.fromTo("#product-block",
+                    { opacity: 0, y: 40 },
+                    { opacity: 1, y: 0, duration: 0.85, ease: "power3.out", display: "grid", overwrite: "auto" }
+                );
+            } else {
+                gsap.to("#product-block", {
+                    opacity: 0,
+                    y: 25,
+                    duration: 0.5,
+                    ease: "power2.inOut",
+                    overwrite: "auto",
+                    onComplete: () => {
+                        document.getElementById("product-block").style.display = "none";
+                    }
+                });
+            }
+            
+            currentSection = nextSec;
+        }
+        
+        // ---- MEDIAPIPE HAND LANDMARK TRACKING ----
+        function getHandOpenness(hand) {
+            const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
+            const palm = dist(hand[0], hand[9]) || 0.0001;
+            const tips = [8, 12, 16, 20];
+            const avg = tips.reduce((s, i) => s + dist(hand[0], hand[i]), 0) / tips.length / palm;
+            return Math.min(1, Math.max(0, (avg - 1.15) / 0.95)); // 0 = fist, 1 = open
+        }
+
+        // ---- MEDIAPIPE HAND LANDMARK TRACKING ----
+        function startMediaPipe() {
+            const hands = new Hands({
+                locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+            });
+            
+            hands.setOptions({
+                maxNumHands: 1,
+                modelComplexity: 1,
+                minDetectionConfidence: 0.5,
+                minTrackingConfidence: 0.5
+            });
+            
+            hands.onResults((results) => {
+                // Clear overlay canvas
+                ctxOverlay.clearRect(0, 0, webcamOverlay.width, webcamOverlay.height);
+                
+                if (webcamOverlay.width !== webcam.videoWidth) {
+                    webcamOverlay.width = webcam.videoWidth;
+                    webcamOverlay.height = webcam.videoHeight;
+                }
+                
+                if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                    const landmarks = results.multiHandLandmarks[0];
+                    
+                    // Track if hand is fully open to provide style feedbacks
+                    const openness = getHandOpenness(landmarks);
+                    const isFullyOpen = openness > 0.82;
+                    
+                    // Scrub/Speed control video based on palm center (Landmark 9) mirrored
+                    const rawX = landmarks[9].x;
+                    const mirroredX = 1.0 - rawX; // Mirror so right moves video forward
+                    handleHandScrub(mirroredX);
+                    
+                    // Draw skeletal hand landmarks with color indicator
+                    drawSkeletalHand(landmarks, isFullyOpen);
+                } else {
+                    // Hand lost, stop/pause video
+                    targetPlaybackRate = 0;
+                    document.getElementById("gesture-hint").textContent = "Hand lost — show hand to control";
+                }
+            });
+            
+            const camera = new Camera(webcam, {
+                onFrame: async () => {
+                    await hands.send({ image: webcam });
+                },
+                width: 320,
+                height: 240
+            });
+            
+            camera.start();
+        }
+        
+        function drawSkeletalHand(landmarks, isFullyOpen) {
+            const w = webcamOverlay.width;
+            const h = webcamOverlay.height;
+            
+            const connections = [
+                [0,1],[1,2],[2,3],[3,4],
+                [0,5],[5,6],[6,7],[7,8],
+                [5,9],[9,10],[10,11],[11,12],
+                [9,13],[13,14],[14,15],[15,16],
+                [13,17],[0,17],[17,18],[18,19],[19,20]
+            ];
+            
+            ctxOverlay.lineWidth = 3;
+            // Glowing green for autoplay, glowing gold/amber for control
+            ctxOverlay.strokeStyle = isFullyOpen ? "#10b981" : "#fbbf24";
+            ctxOverlay.lineCap = "round";
+            
+            connections.forEach(([start, end]) => {
+                const p1 = landmarks[start];
+                const p2 = landmarks[end];
+                ctxOverlay.beginPath();
+                ctxOverlay.moveTo(p1.x * w, p1.y * h);
+                ctxOverlay.lineTo(p2.x * w, p2.y * h);
+                ctxOverlay.stroke();
+            });
+            
+            landmarks.forEach(pt => {
+                ctxOverlay.beginPath();
+                ctxOverlay.arc(pt.x * w, pt.y * h, 4, 0, 2 * Math.PI);
+                ctxOverlay.fillStyle = "#ffffff";
+                ctxOverlay.fill();
+            });
+        }
+        
+        // Initial starts
+        preloadVideo();
+        initWebcam();
+    </script>
+</body>
+</html>

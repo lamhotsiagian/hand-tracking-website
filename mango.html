@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MANGO BURST — Sumatran Gold Mangoes, Poured by Hand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --bg: #ffffff;
+        --bg-soft: #fbf9f4;
+        --gold: #d4981e;
+        --gold-bright: #b87a0b;
+        --copper: #c65a2e;
+        --rose: #c94f6d;
+        --cream: #281e12;
+        --dim: #7d7263;
+        --line: rgba(40, 30, 18, 0.12);
+        --glass: rgba(255, 255, 255, 0.6);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+        background: var(--bg);
+        color: var(--cream);
+        font-family: 'Inter', system-ui, sans-serif;
+        overflow-x: hidden;
+    }
+    ::selection { background: var(--gold); color: var(--bg); }
+
+    /* ---------- NAV ---------- */
+    nav {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 22px 48px;
+        background: linear-gradient(rgba(255,255,255,0.92), rgba(255,255,255,0));
+    }
+    .brand {
+        font-family: 'Instrument Serif', serif;
+        font-size: 1.5rem; letter-spacing: 1px; color: var(--cream);
+        text-decoration: none;
+    }
+    .brand span { color: var(--gold); }
+    .nav-links { display: flex; gap: 32px; }
+    .nav-links a {
+        color: var(--dim); text-decoration: none; font-size: 0.82rem;
+        letter-spacing: 0.5px; transition: color .25s;
+    }
+    .nav-links a:hover { color: var(--cream); }
+    .nav-actions { display: flex; gap: 12px; }
+    .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 10px 22px; border-radius: 999px;
+        font-size: 0.82rem; font-weight: 500; letter-spacing: 0.3px;
+        text-decoration: none; cursor: pointer; border: none;
+        transition: transform .25s, background .25s, box-shadow .25s;
+    }
+    .btn-glass {
+        background: rgba(255, 255, 255, 0.6); color: var(--cream);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 4px 20px rgba(36, 29, 21, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+    }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.75); }
+    .btn-solid { background: #281e12; color: #faf7f2; }
+    .btn-solid:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(212,162,78,0.25); }
+    .btn-gold { background: var(--gold); color: #fdfaf4; }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(212,162,78,0.4); }
+
+    /* ---------- HERO ---------- */
+    header {
+        position: relative; height: 100vh; min-height: 640px;
+        overflow: hidden;
+    }
+    #webgl-canvas {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        z-index: 1;
+    }
+    .hero-vignette {
+        position: absolute; inset: 0; z-index: 2; pointer-events: none;
+        background:
+            radial-gradient(ellipse 70% 60% at 62% 45%, transparent 40%, rgba(255,255,255,0.55) 100%),
+            linear-gradient(rgba(255,255,255,0.3), transparent 30%, transparent 70%, var(--bg) 98%);
+    }
+    /* Colorful ambient glow behind the mango */
+    .hero-glow {
+        position: absolute; inset: 0; z-index: 0; pointer-events: none;
+        overflow: hidden;
+    }
+    .hero-glow::before, .hero-glow::after {
+        content: ""; position: absolute; border-radius: 50%;
+        filter: blur(90px); opacity: 0.55;
+    }
+    .hero-glow::before {
+        width: 620px; height: 620px; right: 8%; top: 12%;
+        background: radial-gradient(circle at 35% 35%, #ffe68a, #f5a95b 45%, rgba(255,255,255,0) 72%);
+        animation: drift1 11s ease-in-out infinite alternate;
+    }
+    .hero-glow::after {
+        width: 460px; height: 460px; right: 26%; bottom: 6%;
+        background: radial-gradient(circle at 60% 40%, #ffdfa0, #e58fb0 50%, rgba(255,255,255,0) 75%);
+        animation: drift2 14s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 {
+        from { transform: translate(0, 0) scale(1); }
+        to   { transform: translate(-70px, 50px) scale(1.15); }
+    }
+    @keyframes drift2 {
+        from { transform: translate(0, 0) scale(1); }
+        to   { transform: translate(80px, -40px) scale(0.9); }
+    }
+    .hero-copy {
+        position: absolute; z-index: 3;
+        left: 48px; top: 50%; transform: translateY(-50%);
+        max-width: 560px;
+    }
+    .eyebrow {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 0.72rem; letter-spacing: 2.5px; text-transform: uppercase;
+        color: var(--gold); border: 1px solid rgba(184,122,11,0.4);
+        padding: 8px 16px; border-radius: 999px; margin-bottom: 28px;
+        background: rgba(184,122,11,0.08);
+        backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    h1 {
+        font-weight: 300; font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+        line-height: 1.08; letter-spacing: -1px; margin-bottom: 24px;
+    }
+    h1 em {
+        font-family: 'Instrument Serif', serif; font-style: italic;
+        font-weight: 400; letter-spacing: 0;
+        background: linear-gradient(100deg, var(--gold-bright), var(--copper) 45%, var(--rose) 85%);
+        -webkit-background-clip: text; background-clip: text;
+        color: transparent; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+        color: var(--dim); font-weight: 300; font-size: 1rem;
+        line-height: 1.7; max-width: 400px; margin-bottom: 36px;
+    }
+    .hero-ctas { display: flex; gap: 14px; align-items: center; }
+    .hand-hint {
+        margin-top: 28px; display: flex; align-items: center; gap: 10px;
+        color: var(--dim); font-size: 0.78rem; letter-spacing: 0.4px;
+    }
+    .hand-hint .dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--gold); animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+        0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(212,162,78,0.5); }
+        50% { opacity: 0.6; box-shadow: 0 0 0 8px rgba(212,162,78,0); }
+    }
+
+    /* ---------- WEBCAM CARD ---------- */
+    .cam-card {
+        position: absolute; z-index: 4;
+        right: 48px; bottom: 42px;
+        width: 150px; height: 200px;
+        border-radius: 20px; overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        box-shadow: 0 24px 60px rgba(36, 29, 21, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.55);
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    }
+    .cam-card video {
+        width: 100%; height: 100%; object-fit: cover;
+        transform: scaleX(-1);
+    }
+    .cam-status {
+        position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+        white-space: nowrap; font-size: 0.62rem; letter-spacing: 1px;
+        text-transform: uppercase; color: #faf7f2;
+        background: rgba(36, 29, 21, 0.6); padding: 5px 12px; border-radius: 999px;
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* ---------- SECTIONS ---------- */
+    section { padding: 120px 48px; max-width: 1200px; margin: 0 auto; }
+    .sec-label {
+        font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase;
+        color: var(--gold); margin-bottom: 16px;
+    }
+    h2 {
+        font-weight: 300; font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+        letter-spacing: -0.5px; margin-bottom: 18px;
+    }
+    h2 em {
+        font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+        background: linear-gradient(100deg, var(--gold-bright), var(--copper) 60%, var(--rose));
+        -webkit-background-clip: text; background-clip: text;
+        color: transparent; -webkit-text-fill-color: transparent;
+    }
+    .sec-sub { color: var(--dim); font-weight: 300; line-height: 1.7; max-width: 520px; }
+
+    /* Products */
+    .roast-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px; margin-top: 56px;
+    }
+    .roast-card {
+        border: 1px solid var(--line); border-radius: 24px;
+        padding: 32px; background: linear-gradient(160deg, #ffffff, var(--bg-soft));
+        transition: transform .35s, border-color .35s, box-shadow .35s;
+    }
+    .roast-card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(184,122,11,0.5);
+        box-shadow: 0 30px 60px rgba(40,30,18,0.12), 0 0 40px rgba(184,122,11,0.08);
+    }
+    .roast-visual {
+        height: 150px; border-radius: 16px; margin-bottom: 26px;
+        background: radial-gradient(ellipse at 50% 60%, rgba(184,122,11,0.25), transparent 65%), #f7ecd8;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 3rem; filter: saturate(0.9);
+    }
+    .roast-card h3 {
+        font-family: 'Instrument Serif', serif; font-weight: 400;
+        font-size: 1.4rem; margin-bottom: 6px;
+    }
+    .roast-notes { color: var(--dim); font-size: 0.82rem; line-height: 1.6; margin-bottom: 22px; }
+    .roast-foot { display: flex; align-items: center; justify-content: space-between; }
+    .price { font-size: 1.05rem; color: var(--gold-bright); font-weight: 500; }
+    .price small { color: var(--dim); font-weight: 300; font-size: 0.72rem; }
+
+    /* Origin */
+    .origin-wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 64px; align-items: center; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 42px; }
+    .stat {
+        border: 1px solid var(--line); border-radius: 18px; padding: 22px 18px;
+        background: rgba(40,30,18,0.05);
+    }
+    .stat b {
+        display: block; font-family: 'Instrument Serif', serif; font-weight: 400;
+        font-size: 1.7rem; color: var(--gold-bright); margin-bottom: 4px;
+    }
+    .stat span { color: var(--dim); font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; }
+    .origin-quote {
+        border-left: 2px solid var(--gold); padding-left: 28px;
+        font-family: 'Instrument Serif', serif; font-style: italic;
+        font-size: 1.5rem; line-height: 1.5; color: var(--cream);
+    }
+    .origin-quote footer { margin-top: 18px; font-family: 'Inter'; font-style: normal; font-size: 0.78rem; color: var(--dim); letter-spacing: 1px; }
+
+    /* Footer */
+    .site-footer {
+        border-top: 1px solid var(--line); padding: 60px 48px;
+        display: flex; align-items: center; justify-content: space-between;
+        color: var(--dim); font-size: 0.8rem;
+    }
+
+    /* Toast */
+    #toast {
+        position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(120px);
+        background: #281e12; color: #faf7f2; padding: 12px 26px;
+        border-radius: 999px; font-size: 0.85rem; font-weight: 500;
+        transition: transform .4s cubic-bezier(.2,.9,.3,1.2); z-index: 200;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Grain */
+    body::after {
+        content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.03;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    @media (max-width: 860px) {
+        nav { padding: 18px 22px; }
+        .nav-links { display: none; }
+        .hero-copy { left: 22px; right: 22px; max-width: none; }
+        .cam-card { width: 110px; height: 150px; right: 18px; bottom: 18px; }
+        section { padding: 80px 22px; }
+        .origin-wrap { grid-template-columns: 1fr; gap: 40px; }
+        .site-footer { padding: 40px 22px; flex-direction: column; gap: 14px; }
+        .oracle-container { max-width: 100%; }
+    }
+
+    /* ---------- GEMINI ORACLE CARD ---------- */
+    .oracle-container {
+        margin-top: 24px;
+        background: rgba(255, 255, 255, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 20px;
+        padding: 20px;
+        max-width: 480px;
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        box-shadow: 0 12px 40px rgba(36, 29, 21, 0.08), inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+        transition: all 0.4s ease;
+        position: relative;
+    }
+    .oracle-container:hover {
+        border-color: rgba(184, 122, 11, 0.4);
+        box-shadow: 0 16px 50px rgba(184, 122, 11, 0.08);
+    }
+    .oracle-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        border-bottom: 1px solid rgba(36, 29, 21, 0.08);
+        padding-bottom: 8px;
+    }
+    .oracle-header h3 {
+        font-family: 'Instrument Serif', serif;
+        font-size: 1.25rem;
+        font-weight: 400;
+        color: var(--cream);
+        flex-grow: 1;
+        margin-left: 8px;
+    }
+    .oracle-sparkle {
+        color: var(--gold);
+        font-size: 1.1rem;
+        animation: pulse 1.5s infinite;
+    }
+    .oracle-settings-btn {
+        background: none;
+        border: none;
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 4px;
+        border-radius: 50%;
+        transition: transform 0.3s ease, background 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .oracle-settings-btn:hover {
+        transform: rotate(45deg);
+        background: rgba(36, 29, 21, 0.06);
+    }
+    .oracle-prompt-label {
+        font-size: 0.76rem;
+        color: var(--dim);
+        margin-bottom: 10px;
+    }
+    .oracle-input-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .oracle-input-row input {
+        flex-grow: 1;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(36, 29, 21, 0.15);
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 0.82rem;
+        font-family: inherit;
+        color: var(--cream);
+        transition: border-color 0.25s, background 0.25s;
+    }
+    .oracle-input-row input:focus {
+        outline: none;
+        border-color: var(--gold);
+        background: #ffffff;
+    }
+    .btn-oracle-submit {
+        padding: 10px 18px;
+        font-size: 0.8rem;
+    }
+    .oracle-presets {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .preset-tag {
+        background: rgba(36, 29, 21, 0.05);
+        border: 1px solid rgba(36, 29, 21, 0.08);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.7rem;
+        color: var(--dim);
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+    .preset-tag:hover {
+        background: var(--gold);
+        color: #ffffff;
+        border-color: var(--gold);
+    }
+    .hidden {
+        display: none !important;
+    }
+    
+    /* Loading View */
+    .oracle-loader {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 0;
+        gap: 12px;
+    }
+    .oracle-spinner {
+        width: 28px;
+        height: 28px;
+        border: 2px solid rgba(176, 127, 46, 0.2);
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    #oracle-loading-text {
+        font-size: 0.78rem;
+        color: var(--gold-bright);
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        animation: shimmer 1.5s infinite alternate;
+    }
+
+    /* Results View */
+    .oracle-result-blend {
+        margin-bottom: 14px;
+    }
+    .result-label {
+        display: block;
+        font-size: 0.62rem;
+        letter-spacing: 1.5px;
+        color: var(--gold-bright);
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+    .oracle-result-blend h4 {
+        font-family: 'Instrument Serif', serif;
+        font-size: 1.45rem;
+        color: var(--cream);
+        font-weight: 400;
+        margin-bottom: 4px;
+    }
+    .oracle-result-blend p {
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: var(--dim);
+    }
+    .oracle-ritual-steps {
+        background: rgba(36, 29, 21, 0.03);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 14px;
+        border: 1px solid rgba(36, 29, 21, 0.05);
+    }
+    .oracle-ritual-steps ol {
+        margin-left: 16px;
+        font-size: 0.78rem;
+        color: var(--cream);
+        line-height: 1.6;
+    }
+    .oracle-ritual-steps li {
+        margin-bottom: 6px;
+    }
+    .oracle-ritual-steps li::marker {
+        color: var(--gold);
+        font-weight: bold;
+    }
+    .oracle-result-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(36, 29, 21, 0.08);
+        padding-top: 10px;
+    }
+    #result-theme-badge {
+        font-size: 0.72rem;
+        color: var(--gold-bright);
+        font-weight: 500;
+        background: rgba(184, 122, 11, 0.1);
+        padding: 3px 10px;
+        border-radius: 999px;
+    }
+    .btn-sm {
+        padding: 6px 14px;
+        font-size: 0.72rem;
+    }
+    
+    /* Settings Popover */
+    .settings-popover {
+        position: absolute;
+        top: 60px;
+        right: 20px;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        width: 280px;
+        box-shadow: 0 20px 50px rgba(36, 29, 21, 0.25);
+        z-index: 150;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: all 0.3s ease;
+    }
+    .settings-popover h5 {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--cream);
+        margin-bottom: 2px;
+    }
+    .settings-popover p {
+        font-size: 0.7rem;
+        color: var(--dim);
+        line-height: 1.4;
+        margin-bottom: 4px;
+    }
+    .settings-popover input {
+        background: rgba(36, 29, 21, 0.03);
+        border: 1px solid rgba(36, 29, 21, 0.15);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 0.75rem;
+        font-family: inherit;
+        width: 100%;
+    }
+    
+    /* ---------- COMMUNITY FEED ---------- */
+    #community {
+        background: var(--bg-soft);
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+    }
+    .feed-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+        margin-top: 48px;
+    }
+    .feed-card {
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 8px 32px rgba(36, 29, 21, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+    .feed-card::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, var(--c1, var(--gold)), var(--c2, var(--rose)));
+        opacity: 0.8;
+    }
+    .feed-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 48px rgba(36, 29, 21, 0.08), 0 0 24px var(--c1-glow, rgba(184, 122, 11, 0.08));
+        border-color: var(--c1, rgba(184, 122, 11, 0.4));
+    }
+    .feed-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+    }
+    .feed-card-vibe {
+        font-size: 0.65rem;
+        color: var(--dim);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+    .feed-card h3 {
+        font-family: 'Instrument Serif', serif;
+        font-size: 1.5rem;
+        font-weight: 400;
+        color: var(--cream);
+        margin-bottom: 8px;
+    }
+    .feed-card p {
+        font-size: 0.8rem;
+        line-height: 1.5;
+        color: var(--dim);
+        margin-bottom: 18px;
+        flex-grow: 1;
+    }
+    .feed-card-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(36, 29, 21, 0.06);
+        padding-top: 12px;
+    }
+    .feed-card-theme-badge {
+        font-size: 0.65rem;
+        color: var(--c1, var(--gold-bright));
+        font-weight: 600;
+        background: var(--c1-bg, rgba(184, 122, 11, 0.08));
+        padding: 3px 10px;
+        border-radius: 999px;
+    }
+    .btn-feed-action {
+        padding: 6px 14px;
+        font-size: 0.72rem;
+        border-radius: 999px;
+    }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+
+<nav>
+    <a class="brand" href="#">MANGO<span>&nbsp;BURST</span></a>
+    <div class="nav-links">
+        <a href="#roasts">Products</a>
+        <a href="#origin">Origin</a>
+        <a href="#ritual">The Ritual</a>
+        <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-actions">
+        <a class="btn btn-glass" href="#origin">Our Story</a>
+        <a class="btn btn-solid" href="#roasts">Shop Reserve</a>
+    </div>
+</nav>
+
+<header>
+    <div class="hero-glow"></div>
+    <canvas id="webgl-canvas"></canvas>
+    <div class="hero-vignette"></div>
+
+    <div class="hero-copy">
+        <div class="eyebrow">✦ Tropical Reserve · Sumatran Highlands</div>
+        <h1>Born of the sun,<br><em>bursting with flavor.</em></h1>
+        <p class="hero-sub">Luscious, hand-picked Sumatran mangoes — cold-pressed, volcanic-soil grown, and bursting with pure tropical energy.</p>
+        <div class="hero-ctas">
+            <a class="btn btn-gold" href="#roasts">Shop the Reserve →</a>
+            <a class="btn btn-glass" href="#ritual">The Ritual</a>
+        </div>
+
+        <!-- GEMINI COFFEE ORACLE CARD -->
+        <div class="oracle-container">
+            <!-- Settings Popover -->
+            <div class="settings-popover hidden" id="oracle-settings-popover">
+                <h5>Gemini API Settings</h5>
+                <p>Provide your Google AI Studio API key. It is saved only in your local browser storage.</p>
+                <input type="password" id="oracle-api-key-input" placeholder="AIzaSy...">
+                <div class="settings-popover-buttons" style="display: flex; justify-content: flex-end; gap: 6px;">
+                    <button class="btn btn-glass btn-sm" id="oracle-settings-cancel">Cancel</button>
+                    <button class="btn btn-gold btn-sm" id="oracle-settings-save">Save Key</button>
+                </div>
+            </div>
+
+            <div class="oracle-header">
+                <span class="oracle-sparkle">✦</span>
+                <h3>Toba Gemini Mango Oracle</h3>
+                <button class="oracle-settings-btn" id="oracle-settings-trigger" title="Gemini Settings">⚙️</button>
+            </div>
+            
+            <!-- Input view -->
+            <div class="oracle-body" id="oracle-input-view">
+                <p class="oracle-prompt-label">Describe your mood or task to blend a personalized mango recipe:</p>
+                <div class="oracle-input-row">
+                    <input type="text" id="oracle-vibe-input" placeholder="e.g. relaxing on a beach, working on coding..." maxlength="100">
+                    <button class="btn btn-gold btn-oracle-submit" id="oracle-submit-btn">Consult</button>
+                </div>
+                <div class="oracle-presets">
+                    <button class="preset-tag" data-vibe="Studying and working on code under palm trees">Study Chill</button>
+                    <button class="preset-tag" data-vibe="Tropical summer beach party under the sun">Beach Party</button>
+                    <button class="preset-tag" data-vibe="High-intensity physical workout recovery">Volcanic Burst</button>
+                </div>
+            </div>
+
+            <!-- Loading view -->
+            <div class="oracle-body hidden" id="oracle-loading-view">
+                <div class="oracle-loader">
+                    <div class="oracle-spinner"></div>
+                    <p id="oracle-loading-text">Channelling volcanic energy...</p>
+                </div>
+            </div>
+            
+            <!-- Results view -->
+            <div class="oracle-body hidden" id="oracle-result-view">
+                <div class="oracle-result-blend">
+                    <span class="result-label">ORACLE RECOMMENDATION</span>
+                    <h4 id="result-blend-name">-</h4>
+                    <p id="result-blend-desc">-</p>
+                </div>
+                <div class="oracle-ritual-steps">
+                    <span class="result-label">THE 3-STEP MANGO RITUAL</span>
+                    <ol id="result-ritual-list">
+                        <li>-</li>
+                        <li>-</li>
+                        <li>-</li>
+                    </ol>
+                </div>
+                <div class="oracle-result-footer">
+                    <span id="result-theme-badge">-</span>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-gold btn-sm" id="oracle-post-btn">Post Blend</button>
+                        <button class="btn btn-glass btn-sm" id="oracle-reset-btn">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hand-hint">
+            <div class="dot"></div>
+            <span id="status">Loading mango tracker…</span>
+        </div>
+    </div>
+
+    <div class="cam-card">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="webcam-canvas-overlay" style="position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); pointer-events: none; z-index: 5;"></canvas>
+        <div class="cam-status" id="cam-status">camera</div>
+    </div>
+</header>
+
+<!-- ---------- PRODUCTS ---------- -->
+<section id="roasts">
+    <div class="sec-label">The Mango Reserves</div>
+    <h2>Three expressions of <em>tropical fire.</em></h2>
+    <p class="sec-sub">Every batch is hand-harvested at 1,400 m in the volcanic lake highlands and cold-pressed to order in small runs.</p>
+
+    <div class="roast-grid">
+        <div class="roast-card">
+            <div class="roast-visual">🥭</div>
+            <h3>Mango Nectar Reserve</h3>
+            <p class="roast-notes">Cold press · Notes of wild forest honey, passionfruit &amp; ripe yellow mango. Smooth and sweet.</p>
+            <div class="roast-foot">
+                <div class="price">$18 <small>/ 500 ml</small></div>
+                <button class="btn btn-gold" onclick="addToCart('Mango Nectar Reserve')">Add to cart</button>
+            </div>
+        </div>
+        <div class="roast-card">
+            <div class="roast-visual">🌋</div>
+            <h3>Volcanic Spice Blast</h3>
+            <p class="roast-notes">Intense press · Cold-pressed mango juice infused with fresh ginger, sumatran lime &amp; a pinch of chili.</p>
+            <div class="roast-foot">
+                <div class="price">$16 <small>/ 500 ml</small></div>
+                <button class="btn btn-gold" onclick="addToCart('Volcanic Spice Blast')">Add to cart</button>
+            </div>
+        </div>
+        <div class="roast-card">
+            <div class="roast-visual">🌄</div>
+            <h3>Highland Sun Sorbet</h3>
+            <p class="roast-notes">Organic pulp · Creamy, aerated mango puree. Bright, floral, and deeply refreshing.</p>
+            <div class="roast-foot">
+                <div class="price">$15 <small>/ 400 g</small></div>
+                <button class="btn btn-gold" onclick="addToCart('Highland Sun Sorbet')">Add to cart</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ---------- ORIGIN ---------- -->
+<section id="origin">
+    <div class="origin-wrap">
+        <div>
+            <div class="sec-label">Origin</div>
+            <h2>Born of fire,<br><em>sweetened by the lake.</em></h2>
+            <p class="sec-sub">Nurtured on the volcanic slopes of Lake Toba caldera, Sumatra. The unique climate, elevation, and nutrient-dense soil produce mangoes of unparalleled sweetness, size, and vibrant color. Three generations of Batak fruit farmers wait for the perfect moment of sun-ripeness before hand-harvesting each fruit.</p>
+            <div class="stats">
+                <div class="stat"><b>1,400 m</b><span>Altitude</span></div>
+                <div class="stat"><b>100%</b><span>Organic</span></div>
+                <div class="stat"><b>Small</b><span>Batch Press</span></div>
+            </div>
+        </div>
+        <blockquote class="origin-quote">
+            “Horas! The best mango is not hurried. It drinks the sumatran sun, roots in volcanic fire, and yields gold.”
+            <footer>— OPUNG SIAGIAN, THIRD-GENERATION FARMER</footer>
+        </blockquote>
+    </div>
+</section>
+
+<!-- ---------- RITUAL ---------- -->
+<section id="ritual">
+    <div class="sec-label">The Ritual</div>
+    <h2>Control the mango <em>with your bare hand.</em></h2>
+    <p class="sec-sub">Scroll back to the top and watch the video. Open your hand and the mango holds its form. Close your fist to trigger a spectacular explosion of golden juice particles. Swipe your hand rapidly to splash the juice. Consult the Gemini Mango Oracle to morph the visuals and juice colors to your mood.</p>
+</section>
+
+<!-- ---------- COMMUNITY FEED ---------- -->
+<section id="community">
+    <div class="sec-label">The Oracle Circle</div>
+    <h2>Brews from the <em>Community.</em></h2>
+    <p class="sec-sub">Click on any community blend card to morph the 3D visual system to its color theme and load its ritual recipe.</p>
+    
+    <div class="feed-grid" id="community-feed-grid">
+        <!-- Rendered dynamically via JS -->
+    </div>
+</section>
+
+<footer class="site-footer" id="contact">
+    <div>© 2026 MANGO BURST · Sumatra, Indonesia</div>
+    <div>hello@mangoburst.coffee</div>
+    <a class="btn btn-glass" href="mailto:hello@mangoburst.coffee">Say Hello</a>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+    function addToCart(name) {
+        const t = document.getElementById('toast');
+        t.textContent = `✦ ${name} added to cart`;
+        t.classList.add('show');
+        clearTimeout(t._h);
+        t._h = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/vision_bundle.mjs";
+
+const video = document.getElementById("webcam");
+const canvas2d = document.getElementById("webcam-canvas-overlay");
+const ctx2d = canvas2d.getContext("2d");
+const statusText = document.getElementById("status");
+const camStatus = document.getElementById("cam-status");
+const heroEl = document.querySelector('header');
+
+// ---- Interaction state (all smoothed) ----
+let handLandmarker, lastVideoTime = -1;
+let targetDissolve = 0, currentDissolve = 0;
+let targetRotX = 0, targetRotY = 0, curRotX = 0, curRotY = 0;
+let targetScale = 1, curScale = 1;
+let handVisible = false;
+
+// ---- Hand movement velocity & position (smoothed) ----
+const prevHandPos = new THREE.Vector3(0, 0, 0);
+const curHandPos = new THREE.Vector3(999, 999, 999); // Offscreen initially
+const targetHandPos = new THREE.Vector3(999, 999, 999);
+const handVelocity = new THREE.Vector3(0, 0, 0);
+const targetHandVelocity = new THREE.Vector3(0, 0, 0);
+let lastTrackTime = performance.now();
+
+// ---- Gemini Theme Visuals ----
+let targetThemeWeight = 0.0;
+let currentThemeWeight = 0.0;
+const themeColor1 = new THREE.Color('#d4981e'); // default mango gold
+const themeColor2 = new THREE.Color('#c94f6d'); // default mango red blush
+
+// ---- THREE ----
+let scene, camera, renderer, particleMaterial, particleSystem;
+
+function init3D() {
+    const canvas = document.getElementById("webgl-canvas");
+    scene = new THREE.Scene();
+    
+    camera = new THREE.PerspectiveCamera(60, heroEl.clientWidth / heroEl.clientHeight, 0.1, 100);
+    camera.position.z = 4.2;
+
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(heroEl.clientWidth, heroEl.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    // ---- Load Real Mango Texture with Multi-level Fallbacks ----
+    const loader = new THREE.TextureLoader();
+    const setTex = (t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        particleMaterial.uniforms.uTexture.value = t;
+    };
+    
+    // Try image.png, fallback to 1.png, fallback to Unsplash high-res mango image
+    const loadUnsplash = () => loader.load(
+        'https://images.unsplash.com/photo-1553279768-865429fa0078?q=80&w=1600',
+        setTex
+    );
+    const load1 = () => loader.load('./1.png', setTex, undefined, loadUnsplash);
+    
+    loader.load('./image.png', setTex, undefined, load1);
+
+    // Create high-density Plane Geometry for the real mango image
+    const aspect = 2816 / 1536; // matches 1.png and image.png
+    const W = 5.2, H = W / aspect;
+    const geometry = new THREE.PlaneGeometry(W, H, 300, 164); // ~50,000 particles
+
+    // Generate custom attributes for noise and phase
+    const count = geometry.attributes.position.count;
+    const noises = new Float32Array(count * 3);
+    const phases = new Float32Array(count);
+    
+    for (let i = 0; i < count; i++) {
+        // Random unit direction vector for explosion / shatter
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos((Math.random() * 2) - 1);
+        noises[i*3]   = Math.sin(phi) * Math.cos(theta);
+        noises[i*3+1] = Math.sin(phi) * Math.sin(theta);
+        noises[i*3+2] = Math.cos(phi);
+        
+        phases[i] = Math.random() * 100.0;
+    }
+    
+    geometry.setAttribute('aNoise', new THREE.BufferAttribute(noises, 3));
+    geometry.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+
+    // ---- Custom Hand-Flow Vertex Shader ----
+    const vertexShader = `
+        uniform float uDissolve;
+        uniform float uTime;
+        uniform vec3 uHandPos;
+        uniform vec3 uHandVelocity;
+        attribute vec3 aNoise;
+        attribute float aPhase;
+        varying vec2 vUv;
+        varying float vNoise;
+        varying float vPhase;
+
+        void main() {
+            vUv = uv;
+            vNoise = aNoise.x;
+            vPhase = aPhase;
+
+            vec3 pos = position;
+
+            // 1. Idle breathing animation
+            pos.z += sin(uTime * 0.8 + aPhase) * 0.01;
+
+            // 2. Hand Flow Interaction (Velocity and proximity fields)
+            vec3 toHand = pos - uHandPos;
+            float distToHand = length(toHand);
+            float handInfluenceRange = 1.8;
+            if (distToHand < handInfluenceRange) {
+                float force = (1.0 - (distToHand / handInfluenceRange)) * 0.18;
+                pos += uHandVelocity * force * 1.5;
+                vec3 swirl = cross(toHand, vec3(0.0, 0.0, 1.0));
+                pos += normalize(swirl + vec3(0.01)) * force * 0.32;
+            }
+
+            // 3. Parabolic Gravity Splash Eruption
+            float d = uDissolve;
+            if (d > 0.0) {
+                float speed = 1.6 + aNoise.x * 2.6;
+                vec3 explodeDir = aNoise;
+                explodeDir += uHandVelocity * 1.5;
+
+                float swirlAngle = aPhase * 6.28 + uTime * (0.8 + aNoise.y * 1.8);
+                vec3 swirlOffset = vec3(cos(swirlAngle), sin(swirlAngle) * 0.2, sin(swirlAngle)) * 0.8;
+
+                pos += explodeDir * d * speed;
+                pos += swirlOffset * d;
+
+                // Parabolic gravity pull downward (creates realistic splashing arcs)
+                pos.y -= 1.35 * d * d;
+                
+                // Fluid turbulent dispersion
+                pos.x += sin(pos.y * 2.8 + uTime * 3.0) * 0.12 * d * aNoise.y;
+                pos.z += cos(pos.x * 2.5 + uTime * 2.2) * 0.12 * d * aNoise.z;
+            }
+
+            vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mvPosition;
+
+            // Point sizing (fluid drops grow slightly as they burst)
+            float size = 4.8;
+            if (d > 0.0) {
+                size = 6.2 * (1.0 + aNoise.z * 0.4);
+            }
+            gl_PointSize = (size / -mvPosition.z) * (1.0 + d * aNoise.z * 1.8);
+        }
+    `;
+
+    // ---- Dynamic Glowing Fragment Shader ----
+    const fragmentShader = `
+        uniform sampler2D uTexture;
+        uniform float uDissolve;
+        uniform float uTime;
+        uniform vec3 uColorTheme1;
+        uniform vec3 uColorTheme2;
+        uniform float uThemeWeight;
+        varying vec2 vUv;
+        varying float vNoise;
+        varying float vPhase;
+
+        void main() {
+            vec2 circCoord = 2.0 * gl_PointCoord - 1.0;
+
+            // Deform circular coordinate to draw organic fluid splatter drops
+            float r = length(circCoord);
+            float angle = atan(circCoord.y, circCoord.x);
+            float deformation = sin(angle * 5.0 + vPhase) * 0.16 * (1.0 - r);
+            if (r + deformation > 0.95) discard;
+
+            vec4 texColor = texture2D(uTexture, vUv);
+            if (texColor.a < 0.05) discard;
+
+            vec3 baseColor = texColor.rgb;
+            float alpha = texColor.a * smoothstep(0.95, 0.28, r + deformation);
+
+            // Apply Gemini Vibe theme colors
+            if (uThemeWeight > 0.0) {
+                vec3 themeColor = mix(uColorTheme1, uColorTheme2, 0.5 + 0.5 * sin(vPhase * 8.0 + uTime));
+                baseColor = mix(baseColor, themeColor, uThemeWeight * 0.85);
+            }
+
+            // Explosion molten color shift (Real juice eruption look)
+            if (uDissolve > 0.0) {
+                // glowing gold/red mango pulp colors
+                vec3 molten = mix(vec3(0.98, 0.65, 0.08), vec3(0.92, 0.24, 0.10), 0.5 + 0.5 * sin(uTime * 3.0 + vNoise * 4.0));
+                if (uThemeWeight > 0.0) {
+                    molten = mix(uColorTheme1, uColorTheme2, 0.5 + 0.5 * sin(uTime * 2.0));
+                }
+                float ignite = smoothstep(0.05, 0.78, uDissolve) * smoothstep(0.08, 0.82, vNoise);
+                baseColor = mix(baseColor, molten, ignite * 0.95);
+
+                // Add glossy specular highlight to make droplets look wet and liquid
+                vec2 shineCenter = vec2(-0.28, -0.28);
+                float shine = smoothstep(0.22, 0.0, length(circCoord - shineCenter));
+                baseColor = mix(baseColor, vec3(1.0, 1.0, 0.96), shine * 0.88);
+
+                // fade out edges as they dissolve
+                alpha *= (1.0 - uDissolve * (0.85 - vNoise * 0.45));
+            }
+
+            // Soft edge vignette for the flat image so it merges nicely with background
+            float edge = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x)
+                       * smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.78, vUv.y);
+
+            gl_FragColor = vec4(baseColor, alpha * edge);
+        }
+    `;
+
+    particleMaterial = new THREE.ShaderMaterial({
+        vertexShader, fragmentShader,
+        transparent: true, depthWrite: false,
+        blending: THREE.NormalBlending,
+        uniforms: {
+            uTexture: { value: new THREE.Texture() },
+            uDissolve: { value: 0.0 },
+            uTime: { value: 0.0 },
+            uHandPos: { value: new THREE.Vector3(999, 999, 999) },
+            uHandVelocity: { value: new THREE.Vector3(0, 0, 0) },
+            uColorTheme1: { value: themeColor1 },
+            uColorTheme2: { value: themeColor2 },
+            uThemeWeight: { value: 0.0 }
+        }
+    });
+
+    particleSystem = new THREE.Points(geometry, particleMaterial);
+    
+    // Position the mango billboard in the visual block (shifted right, centered vertically)
+    particleSystem.position.set(0.65, -0.05, 0);
+    scene.add(particleSystem);
+
+    window.addEventListener('resize', onResize);
+}
+
+function onResize() {
+    camera.aspect = heroEl.clientWidth / heroEl.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(heroEl.clientWidth, heroEl.clientHeight);
+}
+
+// ---- MediaPipe Hand Landmarker ----
+async function initAI() {
+    try {
+        const vision = await FilesetResolver.forVisionTasks(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.8/wasm"
+        );
+        handLandmarker = await HandLandmarker.createFromOptions(vision, {
+            baseOptions: {
+                modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                delegate: "GPU"
+            },
+            runningMode: "VIDEO",
+            numHands: 1
+        });
+        statusText.textContent = "Starting video stream…";
+        startWebcam();
+    } catch (e) {
+        console.error(e);
+        enableMouseFallback("Hand tracking offline — hover mouse/hold click to shatter");
+    }
+}
+
+function drawHandOverlay(landmarks) {
+    // Sync canvas resolution with video dimensions
+    if (video.videoWidth > 0 && (canvas2d.width !== video.videoWidth || canvas2d.height !== video.videoHeight)) {
+        canvas2d.width = video.videoWidth;
+        canvas2d.height = video.videoHeight;
+    }
+    
+    ctx2d.clearRect(0, 0, canvas2d.width, canvas2d.height);
+    
+    if (!landmarks) return;
+    
+    // Joint connections map
+    const connections = [
+        [0, 1], [1, 2], [2, 3], [3, 4], // thumb
+        [0, 5], [5, 6], [6, 7], [7, 8], // index
+        [5, 9], [9, 10], [10, 11], [11, 12], // middle
+        [9, 13], [13, 14], [14, 15], [15, 16], // ring
+        [13, 17], [0, 17], [17, 18], [18, 19], [19, 20] // pinky
+    ];
+    
+    // Draw skeleton bones
+    ctx2d.lineWidth = 4;
+    ctx2d.strokeStyle = "#00f0ff"; // Glowing cyan
+    ctx2d.lineCap = "round";
+    ctx2d.lineJoin = "round";
+    
+    connections.forEach(([start, end]) => {
+        const pt1 = landmarks[start];
+        const pt2 = landmarks[end];
+        
+        ctx2d.beginPath();
+        ctx2d.moveTo(pt1.x * canvas2d.width, pt1.y * canvas2d.height);
+        ctx2d.lineTo(pt2.x * canvas2d.width, pt2.y * canvas2d.height);
+        ctx2d.stroke();
+    });
+    
+    // Draw joint nodes
+    landmarks.forEach(pt => {
+        ctx2d.beginPath();
+        ctx2d.arc(pt.x * canvas2d.width, pt.y * canvas2d.height, 6, 0, 2 * Math.PI);
+        ctx2d.fillStyle = "#ffaa00"; // Glowing mango gold
+        ctx2d.fill();
+        ctx2d.strokeStyle = "#ffffff";
+        ctx2d.lineWidth = 1.5;
+        ctx2d.stroke();
+    });
+}
+
+function startWebcam() {
+    // Attempt real webcam camera first (as requested by user)
+    startRealWebcam();
+}
+
+function startRealWebcam() {
+    const constraints = {
+        video: {
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            facingMode: "user"
+        },
+        audio: false
+    };
+
+    navigator.mediaDevices.getUserMedia(constraints)
+        .then((stream) => {
+            video.src = "";
+            video.srcObject = stream;
+            
+            video.play()
+                .then(() => console.log("Live webcam playing successfully."))
+                .catch((e) => console.warn("Failed to play webcam stream:", e));
+            
+            const onVideoActivated = () => {
+                statusText.textContent = "Show your hand — close your fist to shatter the mango, swipe to splash";
+                camStatus.textContent = "tracking";
+                video.removeEventListener("loadeddata", onVideoActivated);
+                video.removeEventListener("loadedmetadata", onVideoActivated);
+                video.removeEventListener("canplay", onVideoActivated);
+            };
+
+            video.addEventListener("loadeddata", onVideoActivated);
+            video.addEventListener("loadedmetadata", onVideoActivated);
+            video.addEventListener("canplay", onVideoActivated);
+            
+            if (video.readyState >= 2) {
+                onVideoActivated();
+            }
+        })
+        .catch((err) => {
+            console.warn("Live webcam access denied/failed, falling back to mango_video.mp4:", err);
+            startVideoFallback();
+        });
+}
+
+function startVideoFallback() {
+    video.srcObject = null;
+    video.src = "mango_video.mp4";
+    video.loop = true;
+    video.muted = true;
+    video.playsInline = true;
+    
+    video.play()
+        .then(() => {
+            console.log("Playing mango_video.mp4 successfully.");
+            statusText.textContent = "Processing mango_video.mp4 flow — close fist to shatter, swipe to splash";
+            camStatus.textContent = "video flow";
+        })
+        .catch((err) => {
+            console.error("Failed to play mango_video.mp4 fallback:", err);
+            enableMouseFallback("Camera off — hover mouse to tilt, hold click to shatter");
+        });
+}
+
+function enableMouseFallback(msg) {
+    statusText.textContent = msg;
+    camStatus.textContent = "no camera";
+    
+    heroEl.addEventListener('mousemove', (e) => {
+        const r = heroEl.getBoundingClientRect();
+        targetRotY = ((e.clientX - r.left) / r.width - 0.5) * 0.9;
+        targetRotX = ((e.clientY - r.top) / r.height - 0.5) * 0.6;
+        
+        // Feed mouse position to hand coordinates for flow interaction!
+        const mx = ((e.clientX - r.left) / r.width - 0.5) * 3.5;
+        const my = -((e.clientY - r.top) / r.height - 0.5) * 2.5;
+        targetHandPos.set(mx, my, 0);
+    });
+    
+    heroEl.addEventListener('mouseleave', () => {
+        targetHandPos.set(999, 999, 999);
+        targetHandVelocity.set(0, 0, 0);
+    });
+
+    heroEl.addEventListener('mousedown', () => {
+        targetDissolve = 1.0;
+    });
+    window.addEventListener('mouseup', () => {
+        targetDissolve = 0.0;
+    });
+}
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
+
+function processHand(hand, now) {
+    // 1. Openness/fist calculation (analog)
+    const palm = dist(hand[0], hand[9]) || 0.0001;
+    const tips = [8, 12, 16, 20];
+    const avg = tips.reduce((s, i) => s + dist(hand[0], hand[i]), 0) / tips.length / palm;
+    const openness = Math.min(1, Math.max(0, (avg - 1.15) / 0.95)); // 0 = fist, 1 = open
+    targetDissolve = 1 - openness;
+
+    // 2. Hand Position mapping to WebGL coordinates
+    const hX = ( (1.0 - hand[9].x) - 0.5 ) * 3.8 + 0.65;
+    const hY = ( (1.0 - hand[9].y) - 0.5 ) * 2.8 - 0.2;
+    const hZ = -hand[9].z * 2.5;
+    targetHandPos.set(hX, hY, hZ);
+
+    // 3. Hand Rotational tracking
+    targetRotY = ( (1.0 - hand[9].x) - 0.5 ) * 1.2;
+    targetRotX = ( hand[9].y - 0.5 ) * 0.8;
+
+    // 4. Zoom / Pinch
+    const pinch = Math.min(1, Math.max(0, (dist(hand[4], hand[8]) / palm - 0.15) / 0.9));
+    targetScale = 0.9 + (1 - pinch) * 0.42;
+
+    if (targetDissolve > 0.75) {
+        statusText.textContent = "Volcanic Mango Shatter ✦";
+    } else if (targetDissolve > 0.3) {
+        statusText.textContent = "Juicing mango pulp…";
+    } else {
+        statusText.textContent = "Hand Flow: Open palm holds the mango whole";
+    }
+}
+
+// ---- Main loop ----
+function animate() {
+    requestAnimationFrame(animate);
+    const now = performance.now();
+
+    // 1. Hand Tracking Updates
+    if (handLandmarker && video.currentTime && video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        const results = handLandmarker.detectForVideo(video, now);
+        if (results.landmarks && results.landmarks.length > 0) {
+            handVisible = true;
+            processHand(results.landmarks[0], now);
+            drawHandOverlay(results.landmarks[0]);
+        } else {
+            if (handVisible) {
+                statusText.textContent = "Show your hand to start Google Flow tracking";
+                targetHandPos.set(999, 999, 999);
+                targetHandVelocity.set(0, 0, 0);
+            }
+            handVisible = false;
+            targetDissolve = 0;
+            targetScale = 1;
+            targetRotX *= 0.96;
+            targetRotY *= 0.96;
+            drawHandOverlay(null);
+        }
+    }
+
+    // 2. Smooth positions, velocities, and theme transitions
+    const dt = Math.max(0.001, (now - lastTrackTime) / 1000);
+    lastTrackTime = now;
+
+    // Smooth hand position
+    prevHandPos.copy(curHandPos);
+    if (targetHandPos.x > 500) {
+        curHandPos.set(999, 999, 999);
+        handVelocity.set(0, 0, 0);
+    } else {
+        if (curHandPos.x > 500) curHandPos.copy(targetHandPos); // teleport if was offscreen
+        curHandPos.lerp(targetHandPos, 0.1);
+        
+        // Calculate velocity vector
+        const rawVel = new THREE.Vector3().subVectors(curHandPos, prevHandPos).multiplyScalar(1 / dt);
+        handVelocity.lerp(rawVel, 0.08);
+        handVelocity.clampLength(0, 8.0);
+    }
+
+    // Smooth rest of targets
+    currentDissolve += (targetDissolve - currentDissolve) * 0.08;
+    curRotX += (targetRotX - curRotX) * 0.07;
+    curRotY += (targetRotY - curRotY) * 0.07;
+    curScale += (targetScale - curScale) * 0.07;
+    currentThemeWeight += (targetThemeWeight - currentThemeWeight) * 0.04;
+
+    // 3. Push Uniforms & Rotations
+    particleMaterial.uniforms.uDissolve.value = currentDissolve;
+    particleMaterial.uniforms.uTime.value = now * 0.001;
+    particleMaterial.uniforms.uHandPos.value.copy(curHandPos);
+    particleMaterial.uniforms.uHandVelocity.value.copy(handVelocity);
+    particleMaterial.uniforms.uThemeWeight.value = currentThemeWeight;
+    
+    // Rotate system
+    particleSystem.rotation.x = curRotX + Math.sin(now * 0.0004) * 0.03;
+    particleSystem.rotation.y = curRotY + Math.sin(now * 0.0005) * 0.05;
+    particleSystem.scale.setScalar(curScale * 1.25);
+
+    renderer.render(scene, camera);
+}
+
+// ============================================================
+// GEMINI INTEGRATION & CLIENT ORACLE INTERACTION
+// ============================================================
+const vibeInput = document.getElementById("oracle-vibe-input");
+const submitBtn = document.getElementById("oracle-submit-btn");
+const resetBtn = document.getElementById("oracle-reset-btn");
+const postBtn = document.getElementById("oracle-post-btn");
+const inputView = document.getElementById("oracle-input-view");
+const loadingView = document.getElementById("oracle-loading-view");
+const resultView = document.getElementById("oracle-result-view");
+const loadingText = document.getElementById("oracle-loading-text");
+
+const resultBlendName = document.getElementById("result-blend-name");
+const resultBlendDesc = document.getElementById("result-blend-desc");
+const resultRitualList = document.getElementById("result-ritual-list");
+const resultThemeBadge = document.getElementById("result-theme-badge");
+
+// State
+let currentBlendResult = null;
+
+// Settings Trigger
+const settingsTrigger = document.getElementById("oracle-settings-trigger");
+const settingsPopover = document.getElementById("oracle-settings-popover");
+const settingsCancel = document.getElementById("oracle-settings-cancel");
+const settingsSave = document.getElementById("oracle-settings-save");
+const apiKeyInput = document.getElementById("oracle-api-key-input");
+
+// Load API key from localStorage
+if (localStorage.getItem("gemini_api_key")) {
+    apiKeyInput.value = localStorage.getItem("gemini_api_key");
+}
+
+settingsTrigger.addEventListener("click", () => settingsPopover.classList.toggle("hidden"));
+settingsCancel.addEventListener("click", () => settingsPopover.classList.add("hidden"));
+settingsSave.addEventListener("click", () => {
+    localStorage.setItem("gemini_api_key", apiKeyInput.value.trim());
+    settingsPopover.classList.add("hidden");
+    showToast("Gemini key saved successfully.");
+});
+
+// Post Blend Event
+postBtn.addEventListener("click", () => {
+    if (!currentBlendResult) return;
+    postBlend(currentBlendResult, vibeInput.value.trim());
+    postBtn.disabled = true;
+    postBtn.textContent = "Posted ✓";
+    postBtn.style.opacity = "0.6";
+});
+
+// Preset Vibes
+document.querySelectorAll(".preset-tag").forEach(tag => {
+    tag.addEventListener("click", () => {
+        vibeInput.value = tag.getAttribute("data-vibe");
+        vibeInput.focus();
+    });
+});
+
+submitBtn.addEventListener("click", () => consultOracle());
+vibeInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") consultOracle();
+});
+resetBtn.addEventListener("click", () => resetOracle());
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = `✦ ${msg}`;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function updateLoadingText(vibe) {
+    const phrases = [
+        "Consulting the Sumatran volcanic sun...",
+        "Ripening the golden mangoes in mind...",
+        "Shaping the holographic flow fields...",
+        "Brewing your custom Gemini juice alchemy...",
+        "Decoding your current tropical frequency..."
+    ];
+    let idx = 0;
+    loadingText.textContent = phrases[0];
+    const interval = setInterval(() => {
+        if (loadingView.classList.contains("hidden")) {
+            clearInterval(interval);
+            return;
+        }
+        idx = (idx + 1) % phrases.length;
+        loadingText.textContent = phrases[idx];
+    }, 1800);
+}
+
+async function consultOracle() {
+    const vibe = vibeInput.value.trim();
+    if (!vibe) {
+        showToast("Please enter a vibe first.");
+        return;
+    }
+
+    inputView.classList.add("hidden");
+    loadingView.classList.remove("hidden");
+    updateLoadingText(vibe);
+
+    const apiKey = localStorage.getItem("gemini_api_key");
+    
+    try {
+        let result;
+        if (apiKey && apiKey.startsWith("AIzaSy")) {
+            result = await fetchLiveGemini(apiKey, vibe);
+        } else {
+            result = await simulateLocalGemini(vibe);
+        }
+        
+        currentBlendResult = result;
+        
+        // Reset post button state
+        postBtn.disabled = false;
+        postBtn.textContent = "Post Blend";
+        postBtn.style.opacity = "1";
+        
+        // Display results
+        resultBlendName.textContent = result.blendName;
+        resultBlendDesc.textContent = result.description;
+        
+        resultRitualList.innerHTML = "";
+        result.ritual.forEach(step => {
+            const li = document.createElement("li");
+            li.textContent = step;
+            resultRitualList.appendChild(li);
+        });
+        
+        resultThemeBadge.textContent = `Theme: ${result.theme.name}`;
+        
+        // Update Shaders theme colors
+        themeColor1.set(result.theme.color1);
+        themeColor2.set(result.theme.color2);
+        targetThemeWeight = 1.0;
+        currentThemeWeight = 0.0; // Trigger transition animation!
+        
+        // Transition views
+        loadingView.classList.add("hidden");
+        resultView.classList.remove("hidden");
+        showToast(`${result.blendName} custom blend ready!`);
+    } catch (err) {
+        console.error(err);
+        loadingView.classList.add("hidden");
+        inputView.classList.remove("hidden");
+        showToast("Error generating blend. Check settings / API key.");
+    }
+}
+
+function resetOracle() {
+    targetThemeWeight = 0.0;
+    currentBlendResult = null;
+    vibeInput.value = "";
+    resultView.classList.add("hidden");
+    inputView.classList.remove("hidden");
+}
+
+// Live fetch call to Gemini 1.5 Flash
+async function fetchLiveGemini(apiKey, vibe) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+    const systemPrompt = `You are the Toba Mango Oracle, an ancient Sumatran master who blends fruit recipes based on a person's vibe.
+The user's current vibe or task is: "${vibe}".
+Craft a unique mango juice blend profile, a 3-step preparation ritual, and a visual color theme.
+Respond ONLY with a single valid JSON object (no markdown code blocks, no backticks, no explanatory text). Use this format:
+{
+  "blendName": "evocative custom blend name",
+  "description": "poetic description of flavor and mood alignment (max 2 sentences)",
+  "ritual": [
+    "Step 1: prep or squeezing (max 12 words)",
+    "Step 2: temperature or pouring (max 12 words)",
+    "Step 3: tasting and mood (max 12 words)"
+  ],
+  "theme": {
+    "color1": "#HEXCOLOR1",
+    "color2": "#HEXCOLOR2",
+    "name": "short descriptive name of this color theme"
+  }
+}`;
+
+    const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            contents: [{ parts: [{ text: systemPrompt }] }],
+            generationConfig: {
+                responseMimeType: "application/json"
+            }
+        })
+    });
+    
+    if (!response.ok) {
+        throw new Error("HTTP error " + response.status);
+    }
+    
+    const data = await response.json();
+    const jsonStr = data.candidates[0].content.parts[0].text;
+    return JSON.parse(jsonStr);
+}
+
+// Local simulation logic for instant offline functionality and high-fidelity testing
+async function simulateLocalGemini(vibe) {
+    // Wait to simulate thinking
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    const lowercaseVibe = vibe.toLowerCase();
+    
+    if (lowercaseVibe.includes("code") || lowercaseVibe.includes("debug") || lowercaseVibe.includes("work") || lowercaseVibe.includes("deadline")) {
+        return {
+            blendName: "Compiler Mango Burst",
+            description: "A supercharged, high-acid mango splash with notes of fresh lime and mint. Squeezed to maintain focus during complex programming.",
+            ritual: [
+                "Press 2 ripe mangoes, extracting maximum juice.",
+                "Serve chilled with crushed ice and a splash of lime juice.",
+                "Sip while debugging your high-priority async processes."
+            ],
+            theme: {
+                color1: "#00f0ff", // Electric Cyan
+                color2: "#0044ff", // Deep Cobalt Blue
+                name: "Electric Compiler"
+            }
+        };
+    } else if (lowercaseVibe.includes("rain") || lowercaseVibe.includes("cozy") || lowercaseVibe.includes("chill") || lowercaseVibe.includes("read") || lowercaseVibe.includes("sunday")) {
+        return {
+            blendName: "Rainforest Mango Nectar",
+            description: "A slow-pressed, thick mango puree infused with wild sumatran honey and chamomile steam. Perfect for peaceful book reading.",
+            ritual: [
+                "Gently mash ripe mango flesh into a smooth nectar.",
+                "Blend in 1 tablespoon of warm sumatran forest honey.",
+                "Sip slowly in comfortable silence under rain sounds."
+            ],
+            theme: {
+                color1: "#10b981", // Emerald Green
+                color2: "#f59e0b", // Warm Amber
+                name: "Highland Forest Mist"
+            }
+        };
+    } else if (lowercaseVibe.includes("workout") || lowercaseVibe.includes("fire") || lowercaseVibe.includes("energy") || lowercaseVibe.includes("volcanic") || lowercaseVibe.includes("power") || lowercaseVibe.includes("party")) {
+        return {
+            blendName: "Krakatoa Mango Blast",
+            description: "An explosive, fiery mango nectar blend with cold-pressed ginger juice, fresh sumatran lime, and a pinch of volcanic chili.",
+            ritual: [
+                "Juice 2 mangoes alongside 10g of spicy ginger root.",
+                "Add fresh lime juice and a tiny dash of cayenne chili.",
+                "Consume rapidly to release a burst of tropical workout energy."
+            ],
+            theme: {
+                color1: "#ef4444", // Volcanic Crimson
+                color2: "#f97316", // molten orange
+                name: "Lava Pyroclast"
+            }
+        };
+    } else {
+        // Default Sunrise Coffee
+        return {
+            blendName: "Caldera Sunrise Mango",
+            description: "Our signature blend of sweet golden mango pulp, coconut water, and passionfruit notes. Beautifully balanced for any moment.",
+            ritual: [
+                "Whisk fresh mango juice with organic sumatran coconut water.",
+                "Garnish with a fresh mint leaf for crisp aroma.",
+                "Enjoy the golden sun vibes and center your mindset."
+            ],
+            theme: {
+                color1: "#fb7185", // Rose quartz
+                color2: "#fbbf24", // Golden Amber
+                name: "Caldera Sunrise"
+            }
+        };
+    }
+}
+
+// Community Feed Functions
+function postBlend(blend, vibe) {
+    let posts = [];
+    try {
+        posts = JSON.parse(localStorage.getItem("community_mango_brews")) || [];
+    } catch (e) { posts = []; }
+
+    const newPost = {
+        id: Date.now(),
+        vibe: vibe || "Custom Vibe",
+        blendName: blend.blendName,
+        description: blend.description,
+        ritual: blend.ritual,
+        theme: blend.theme
+    };
+    
+    posts.unshift(newPost);
+    if (posts.length > 9) posts = posts.slice(0, 9);
+    
+    localStorage.setItem("community_mango_brews", JSON.stringify(posts));
+    renderCommunityFeed();
+}
+
+function renderCommunityFeed() {
+    const feedGrid = document.getElementById("community-feed-grid");
+    if (!feedGrid) return;
+
+    let posts = [];
+    try {
+        posts = JSON.parse(localStorage.getItem("community_mango_brews")) || [];
+    } catch (e) { posts = []; }
+
+    if (posts.length === 0) {
+        posts = [
+            {
+                id: 1,
+                vibe: "Intense coding sprints under pressure",
+                blendName: "Compiler Mango Burst",
+                description: "A supercharged, high-acid mango splash with notes of fresh lime and mint. Crafted to keep focus clean.",
+                ritual: ["Press 2 ripe mangoes.", "Serve chilled with crushed ice and fresh lime juice.", "Sip black while analyzing your stack trace."],
+                theme: { color1: "#00f0ff", color2: "#0044ff", name: "Compiler Cyan" }
+            },
+            {
+                id: 2,
+                vibe: "Cozy reading on a rainy sumatran evening",
+                blendName: "Rainforest Nectar",
+                description: "A slow-pressed thick mango pulp infused with wild sumatran honey. Perfect for peaceful book reading.",
+                ritual: ["Gently mash ripe mangoes.", "Blend in 1 tbsp of sumatran forest honey.", "Sip slowly in cozy comfort."],
+                theme: { color1: "#10b981", color2: "#f59e0b", name: "Highland Forest Mist" }
+            },
+            {
+                id: 3,
+                vibe: "Sunset yoga by the lake caldera",
+                blendName: "Caldera Sunset Sorbet",
+                description: "Aerated mango puree combined with sumatran coconut water and passonfruit. Highly balancing.",
+                ritual: ["Whisk fresh mango pulp with coconut water.", "Garnish with a fresh mint leaf.", "Breathe in the caldera breeze."],
+                theme: { color1: "#fb7185", color2: "#fbbf24", name: "Caldera Sunrise" }
+            }
+        ];
+        localStorage.setItem("community_mango_brews", JSON.stringify(posts));
+    }
+
+    feedGrid.innerHTML = "";
+    posts.forEach(post => {
+        const card = document.createElement("div");
+        card.className = "feed-card";
+        
+        card.style.setProperty("--c1", post.theme.color1);
+        card.style.setProperty("--c2", post.theme.color2);
+        card.style.setProperty("--c1-glow", `${post.theme.color1}33`);
+        card.style.setProperty("--c1-bg", `${post.theme.color1}14`);
+        
+        card.innerHTML = `
+            <div>
+                <div class="feed-card-header">
+                    <span class="feed-card-vibe">VIBE: ${post.vibe}</span>
+                </div>
+                <h3>${post.blendName}</h3>
+                <p>${post.description}</p>
+            </div>
+            <div class="feed-card-footer">
+                <span class="feed-card-theme-badge">${post.theme.name}</span>
+                <button class="btn btn-glass btn-feed-action">Morph Shaders ✦</button>
+            </div>
+        `;
+        
+        card.addEventListener("click", () => {
+            // Morph particles
+            themeColor1.set(post.theme.color1);
+            themeColor2.set(post.theme.color2);
+            targetThemeWeight = 1.0;
+            currentThemeWeight = 0.0; // Trigger transition animation!
+            
+            // Populate result cards
+            resultBlendName.textContent = post.blendName;
+            resultBlendDesc.textContent = post.description;
+            resultRitualList.innerHTML = "";
+            post.ritual.forEach(step => {
+                const li = document.createElement("li");
+                li.textContent = step;
+                resultRitualList.appendChild(li);
+            });
+            resultThemeBadge.textContent = `Theme: ${post.theme.name}`;
+            
+            // Reveal results card
+            inputView.classList.add("hidden");
+            loadingView.classList.add("hidden");
+            resultView.classList.remove("hidden");
+            
+            // Lock post state
+            postBtn.disabled = true;
+            postBtn.textContent = "Posted ✓";
+            postBtn.style.opacity = "0.6";
+            
+            showToast(`Shader morphed to ${post.blendName} ✦`);
+        });
+        
+        feedGrid.appendChild(card);
+    });
+}
+
+init3D();
+initAI();
+renderCommunityFeed();
+animate();
+</script>
+</body>
+</html>
